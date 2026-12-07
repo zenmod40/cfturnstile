@@ -5,7 +5,7 @@
 
 Module libre et open source (OSL 3.0) pour thirty bees, PrestaShop 1.6, 1.7, 8 et 9.
 
-![PrestaShop 1.6 → 9](https://img.shields.io/badge/PrestaShop-1.6%20%E2%86%92%209-blue) ![thirty bees](https://img.shields.io/badge/thirty%20bees-oui-blue) [![Version](https://img.shields.io/github/v/release/zenmod40/cfturnstile)](https://github.com/zenmod40/cfturnstile/releases/latest)
+![PrestaShop 1.6 → 9](https://img.shields.io/badge/PrestaShop-1.6%20%E2%86%92%209-blue) ![thirty bees](https://img.shields.io/badge/thirty%20bees-oui-blue) [![Téléchargements](https://img.shields.io/github/downloads/zenmod40/cfturnstile/total.svg)](https://github.com/zenmod40/cfturnstile/releases) [![Version](https://img.shields.io/github/v/release/zenmod40/cfturnstile)](https://github.com/zenmod40/cfturnstile/releases/latest)
 ![License: OSL 3.0](https://img.shields.io/badge/License-OSL--3.0-blue)
 
 > **[Page du module sur zm40.com](https://zm40.com/cfturnstile)**
