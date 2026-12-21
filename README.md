@@ -90,6 +90,11 @@ Pour ne rien afficher aux visiteurs, préférez le mode « Managed » avec l'aff
 demande une action » (onglet Réglages) au mode « Invisible » : en mode Invisible, Cloudflare ne demande jamais
 d'action, même à un visiteur douteux.
 
+Un réseau d'entreprise filtre parfois tellement le trafic que la vérification n'aboutit pas (vu avec Edge derrière
+un proxy). Ses adresses IP fixes se renseignent dans l'onglet Réglages, « Adresses IP dispensées » : depuis ces
+adresses, ni vérification ni widget, sur tous les formulaires, back-office compris. L'adresse d'un visiteur
+refusé figure dans le journal.
+
 Si le module Google reCAPTCHA (nocaptcharecaptcha) est installé, la page de configuration vous le signale :
 désinstallez-le une fois Turnstile actif, pour ne pas imposer deux vérifications.
 

@@ -85,6 +85,16 @@
           Pas de vérification pour un client déjà connecté (formulaire de contact)</label></div></div>
       </div>
     </div>
+    <div class="panel">
+      <h3><i class="icon-unlock"></i> Adresses IP dispensées</h3>
+      <div class="form-group">
+        <label class="control-label col-lg-3">Adresses IP</label>
+        <div class="col-lg-6"><textarea name="ips" rows="4" placeholder="203.0.113.10">{$cft.ips|escape:'html':'UTF-8'}</textarea>
+          <p class="help-block">Une adresse par ligne. Depuis ces adresses, aucune vérification et pas de widget, sur tous les formulaires, back-office compris.
+            Pour un réseau d'entreprise dont le filtrage empêche la vérification d'aboutir. L'adresse d'un visiteur refusé figure dans le journal.
+            Votre adresse actuelle : <b>{$cft.myIp|escape:'html':'UTF-8'}</b></p></div>
+      </div>
+    </div>
   </div>
 
   <div class="zm40-tab-content" data-content="formulaires">

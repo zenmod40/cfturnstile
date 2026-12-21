@@ -96,7 +96,7 @@ class CfTurnstile extends Module
     {
         $this->name = 'cfturnstile';
         $this->tab = 'front_office_features';
-        $this->version = '1.0.0';
+        $this->version = '1.0.1';
         $this->author = 'ZM40';
         $this->need_instance = 0;
         $this->bootstrap = true;
@@ -143,7 +143,7 @@ class CfTurnstile extends Module
 
     public function uninstall()
     {
-        foreach (['SITEKEY', 'SECRET', 'VERIFIED', 'FORMS', 'SELECTORS', 'THEME', 'SIZE', 'APPEARANCE', 'SKIP_LOGGED'] as $key) {
+        foreach (['SITEKEY', 'SECRET', 'VERIFIED', 'FORMS', 'SELECTORS', 'THEME', 'SIZE', 'APPEARANCE', 'SKIP_LOGGED', 'IPS'] as $key) {
             Configuration::deleteByName('CFTURNSTILE_'.$key);
         }
         Db::getInstance()->execute('DROP TABLE IF EXISTS `'._DB_PREFIX_.'cfturnstile_log`');
@@ -183,10 +183,22 @@ class CfTurnstile extends Module
         return is_array($forms) ? array_values(array_intersect(array_keys(self::forms()), $forms)) : [];
     }
 
-    /** Formulaire protégé : clés vérifiées et formulaire coché. */
+    /** Formulaire protégé : clés vérifiées, formulaire coché, visiteur hors des adresses IP dispensées. */
     public static function guards($form)
     {
-        return self::keysVerified() && in_array($form, self::enabledForms(), true);
+        return self::keysVerified() && in_array($form, self::enabledForms(), true) && !self::ipAllowed();
+    }
+
+    /** @return string[] adresses IP dispensées (réglage, une par ligne) */
+    public static function allowedIps()
+    {
+        return array_values(array_filter(array_map('trim', explode("\n", (string) Configuration::get('CFTURNSTILE_IPS')))));
+    }
+
+    /** Visiteur dispensé de vérification : réseau dont le filtrage empêche Turnstile d'aboutir (proxy d'entreprise…). */
+    public static function ipAllowed()
+    {
+        return in_array((string) Tools::getRemoteAddr(), self::allowedIps(), true);
     }
 
     public static function selector($form)
@@ -209,6 +221,9 @@ class CfTurnstile extends Module
      */
     public function passes($form)
     {
+        if (self::ipAllowed()) {
+            return true;
+        }
         if ($form !== 'admin' && Configuration::get('CFTURNSTILE_SKIP_LOGGED') && $this->customerLogged()) {
             return true;
         }
@@ -430,7 +445,7 @@ class CfTurnstile extends Module
     /** @return string[] formulaires de la boutique à équiper sur cette page */
     private function shopForms()
     {
-        if (!self::keysVerified() || (Configuration::get('CFTURNSTILE_SKIP_LOGGED') && $this->customerLogged())) {
+        if (!self::keysVerified() || self::ipAllowed() || (Configuration::get('CFTURNSTILE_SKIP_LOGGED') && $this->customerLogged())) {
             return [];
         }
         return array_values(array_diff(self::enabledForms(), ['admin']));
@@ -520,6 +535,7 @@ class CfTurnstile extends Module
                 'theme' => (string) Configuration::get('CFTURNSTILE_THEME'), 'size' => (string) Configuration::get('CFTURNSTILE_SIZE'),
                 'appearance' => self::appearance(), 'appearances' => self::APPEARANCES,
                 'themes' => self::THEMES, 'sizes' => self::SIZES, 'skipLogged' => (bool) Configuration::get('CFTURNSTILE_SKIP_LOGGED'), 'enabled' => self::enabledForms(),
+                'ips' => implode("\n", self::allowedIps()), 'myIp' => (string) Tools::getRemoteAddr(),
                 'labels' => self::LABELS, 'defaults' => array_map(function ($f) { return $f[2]; }, self::forms()),
                 'selectors' => json_decode((string) Configuration::get('CFTURNSTILE_SELECTORS'), true) ?: [],
                 'recaptcha' => Module::isEnabled('nocaptcharecaptcha'), 'api' => self::API,
@@ -557,6 +573,10 @@ class CfTurnstile extends Module
         Configuration::updateValue('CFTURNSTILE_SIZE', isset(self::SIZES[(string) Tools::getValue('size')]) ? Tools::getValue('size') : 'normal');
         Configuration::updateValue('CFTURNSTILE_APPEARANCE', isset(self::APPEARANCES[(string) Tools::getValue('appearance')]) ? Tools::getValue('appearance') : 'always');
         Configuration::updateValue('CFTURNSTILE_SKIP_LOGGED', (int) (bool) Tools::getValue('skip_logged'));
+        $ips = array_filter(preg_split('/[\s,;]+/', (string) Tools::getValue('ips')), function ($ip) {
+            return filter_var($ip, FILTER_VALIDATE_IP) !== false;
+        });
+        Configuration::updateValue('CFTURNSTILE_IPS', implode("\n", array_unique($ips)));
         if ((int) (bool) Tools::getValue('zm40_net') !== (Zm40CommonCft::isNetEnabled() ? 1 : 0)) {
             Configuration::updateValue('ZM40_NET_ENABLED', (int) (bool) Tools::getValue('zm40_net'));
             Zm40CommonCft::clearFeedCache();

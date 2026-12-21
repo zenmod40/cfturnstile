@@ -1,5 +1,10 @@
 # Cloudflare Turnstile (cfturnstile)
 
+## 1.0.1 - 21/12/2026
+
+- adresses IP dispensées (onglet Réglages, une par ligne) : depuis ces adresses, ni vérification ni widget, sur tous les formulaires, back-office compris ; pour un réseau d'entreprise dont le filtrage empêche la vérification d'aboutir (vu avec Edge derrière un proxy). La page de configuration affiche votre adresse actuelle, le journal celle des visiteurs refusés
+- pied de page de la configuration en anglais quand le back-office n'est pas en français
+
 ## 1.0.0 - 25/11/2026
 
 Première version publique, libre et open source (OSL 3.0).
